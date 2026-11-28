@@ -1,0 +1,47 @@
+{
+  "rules": {
+    "games": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "live_dice": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "tam": {
+      "codes": {
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && !data.exists()"
+        }
+      },
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      },
+      "rooms": {
+        "$roomId": {
+          ".read": "auth != null",
+          "meta": {
+            ".write": "auth != null && (!data.exists() || data.child('hostUid').val() === auth.uid || root.child('tam/rooms/' + $roomId + '/seats/' + auth.uid).exists())"
+          },
+          "seats": {
+            ".write": "auth != null"
+          },
+          "presence": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid"
+            }
+          },
+          "game": {
+            ".write": "auth != null && root.child('tam/rooms/' + $roomId + '/seats/' + auth.uid).exists()",
+            ".validate": "newData.isString() && newData.val().length < 400000"
+          },
+          ".write": "auth != null && (!data.exists() || data.child('meta/hostUid').val() === auth.uid)"
+        }
+      }
+    }
+  }
+}

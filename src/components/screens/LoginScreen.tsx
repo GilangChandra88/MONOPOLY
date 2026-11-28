@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { auth, googleProvider } from '../../firebase';
 import { signInWithPopup, signInAnonymously } from 'firebase/auth';
+import InfoButton, { RulebookButton } from '../gallery/InfoButton';
 
 export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
@@ -31,6 +32,10 @@ export default function LoginScreen() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-green-950 to-slate-900 flex items-center justify-center p-4">
+      <div className="absolute top-4 right-4 z-50 flex gap-2">
+        <RulebookButton />
+        <InfoButton />
+      </div>
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}

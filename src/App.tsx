@@ -17,6 +17,7 @@ import OnlineBottomBar from './components/panels/OnlineBottomBar';
 import { auth } from './firebase';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { useSyncGameState } from './hooks/useSyncGameState';
+import InfoButton, { RulebookButton } from './components/gallery/InfoButton';
 
 function PropertyModalManager() {
   const [propertyModalId, setPropertyModalId] = useState<number | null>(null);
@@ -131,6 +132,8 @@ export default function App() {
           <span>{user.isAnonymous ? 'Tamu' : user.displayName || user.email}</span>
         </div>
         <div className="flex items-center gap-2">
+          <RulebookButton className="text-emerald-300 hover:text-emerald-200 text-[10px] font-bold px-2 py-1 rounded bg-black/40 hover:bg-black/60 transition-colors border border-emerald-500/30 flex items-center gap-1" />
+          <InfoButton className="text-emerald-300 hover:text-emerald-200 text-[10px] font-bold px-2 py-1 rounded bg-black/40 hover:bg-black/60 transition-colors border border-emerald-500/30 flex items-center gap-1" />
           {history && history.length > 0 && (
             <button 
               onClick={() => undo()}

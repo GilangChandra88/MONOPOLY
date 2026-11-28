@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { useGameStore } from '../../store/useGameStore';
 import { TOKEN_COLORS, TOKEN_EMOJIS, TOKEN_BG } from '../../types/game';
 import type { TokenColor } from '../../types/game';
-import { db, auth, rtdb } from '../../firebase';
+import { auth, rtdb } from '../../firebase';
+import { db } from '../../firebaseFirestore';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, set } from 'firebase/database';
 

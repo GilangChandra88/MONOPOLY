@@ -1,13 +1,13 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App.tsx'
+import GameApp from './game/GameApp.tsx'
 import './index.css'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <GameApp />
     </ErrorBoundary>
   </React.StrictMode>,
 )
