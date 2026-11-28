@@ -50,6 +50,11 @@ export default function GuideCharacter({ speaker, message, className = '', onDon
   const voices = useIndonesianVoices();
   const { voice, matched } = pickVoice(voices, info.voice);
   const pitch = matched ? info.pitch : info.fallbackPitch;
+  // Tokoh laki-laki dengan suara perempuan (umum di HP): nada dibatasi tetap berat dan
+  // sedikit lebih lambat, supaya kalimat semangat/tanya tidak kembali terdengar perempuan.
+  const deepened = !matched && info.voice === 'male';
+  const rate = deepened ? info.rate * 0.94 : info.rate;
+  const maxPitch = deepened ? info.fallbackPitch * 1.15 : undefined;
   const reducedMotion = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // Kalimat yang sedang ditampilkan (kunci + teks), dan kalimat pemilik hitungan huruf `shown`.
@@ -86,13 +91,13 @@ export default function GuideCharacter({ speaker, message, className = '', onDon
     if (!voiceOn || !voice || minimized || !message) return;
     setVoicePending(true);
     const stop = speakEmotional({
-      text: message, voice, pitch, rate: info.rate, mood,
+      text: message, voice, pitch, rate, maxPitch, mood,
       onStart: () => { setSpeaking(true); setVoicePending(false); },
       onEnd: () => { setSpeaking(false); setVoicePending(false); },
     });
     stopRef.current = stop;
     return () => { stop(); if (stopRef.current === stop) stopRef.current = null; };
-  }, [message, speaker, messageKey, mood, voiceOn, voice, minimized, pitch, info.rate]);
+  }, [message, speaker, messageKey, mood, voiceOn, voice, minimized, pitch, rate, maxPitch]);
 
   // Lapor selesai sekali per kalimat, supaya pembicara berikutnya tidak memotong.
   const doneRef = useRef(onDone);

@@ -90,8 +90,11 @@ export function pickVoice(voices: SpeechSynthesisVoice[], kind: 'male' | 'female
   const best = (list: SpeechSynthesisVoice[]) => [...list].sort((a, b) => voiceQuality(b) - voiceQuality(a))[0];
   const exact = voices.filter(kind === 'female' ? isFemale : isMale);
   if (exact.length) return { voice: best(exact), matched: true };
+  // Suara Indonesia tanpa keterangan jenis (mis. Android: "Bahasa Indonesia (Indonesia)",
+  // "id-id-x-…-local") hampir selalu perempuan. Untuk tokoh perempuan itu cocok; untuk
+  // tokoh laki-laki dianggap tidak cocok supaya nadanya diturunkan (fallbackPitch).
   const unknown = voices.filter(v => !isFemale(v) && !isMale(v));
-  if (unknown.length) return { voice: best(unknown), matched: true };
+  if (unknown.length) return { voice: best(unknown), matched: kind === 'female' };
   return { voice: best(voices), matched: false };
 }
 
@@ -102,6 +105,8 @@ export interface SpeakOptions {
   pitch: number;   // nada dasar karakter
   rate: number;    // kecepatan dasar karakter
   mood?: Mood;
+  /** Batas atas nada (mis. suara perempuan yang diberatkan untuk tokoh laki-laki). */
+  maxPitch?: number;
   onStart?: () => void;
   onEnd?: () => void;
   /** Untuk pengujian: mesin suara & penjadwal pengganti. */
@@ -145,7 +150,7 @@ export function speakEmotional(o: SpeakOptions): () => void {
     if (last && o.mood === 'sarcastic') { pitch *= 0.97; rate *= 0.95; }
     // Variasi kecil supaya tidak terdengar seperti mesin yang sama persis tiap frasa.
     pitch *= 1 + (Math.random() - 0.5) * 0.04;
-    u.pitch = clamp(pitch, 0.1, 2);
+    u.pitch = clamp(pitch, 0.1, o.maxPitch ?? 2);
     u.rate = clamp(rate, 0.5, 1.6);
     u.volume = clamp(p.volume, 0, 1);
     u.onstart = () => { if (!started) { started = true; o.onStart?.(); } };
