@@ -1,0 +1,178 @@
+// ─── Lapisan ekstra untuk kejadian yang paling sering muncul ─────────────────
+// Dipilih dari simulasi 600 game: kejadian dengan porsi kalimat terbesar dan
+// jarak ulang terpendek. Tujuannya: kalimat yang sama terulang selama mungkin.
+
+import type { Speaker } from '../core/types';
+import type { LineCtx, LineOpt } from './lines';
+import { formatRupiah } from './gameContent';
+
+const rp = (n?: number) => formatRupiah(n ?? 0);
+const by = (who: Speaker, ...texts: string[]): LineOpt[] => texts.map(t => ({ t, who }));
+
+export const FREQUENT_EXTRA: Record<string, (c: LineCtx) => LineOpt[]> = {
+  // Awal giliran: kejadian paling sering (±15% dari semua kalimat)
+  'turn.start': c => [
+    `Giliran ${c.n}. Kocok dadu seperti mengocok arisan: penuh harap, sedikit curiga.`,
+    `${c.n}, silakan. Semoga lemparan ini lebih beruntung dari undian berhadiah di minimarket.`,
+    `Giliran ${c.n}. Dadu tidak kenal orang dalam, jadi ini satu-satunya hal yang adil di sini.`,
+    `Maju, ${c.n}. Kalau mendarat di petak orang, anggap saja sedekah wajib.`,
+    `${c.n}, giliranmu. Langkahmu menentukan saldo, saldo menentukan harga diri.`,
+    `Giliran ${c.n}. Ingat pesan orang tua: jangan berutang. Pesan Pak Bowo: jangan mendarat di Jakarta.`,
+    `${c.n}, kocok dadunya. Hidup memang gambling, bedanya ini legal.`,
+    `Silakan, ${c.n}. Warga lain sudah siapkan kuitansi sewa.`,
+    `Giliran ${c.n}. Kalau beruntung, dapat tanah. Kalau sial, dapat pelajaran hidup.`,
+    `${c.n}, ayo. Jangan lama-lama, waktu berpikir di sini lebih pendek dari masa jabatan.`,
+    `Giliranmu, ${c.n}. Bawa santai, kayak antre di kantor pelayanan: pasrah tapi berharap.`,
+    `${c.n}, silakan melangkah. Tanah kosong makin sedikit, tagihan makin banyak.`,
+    `Giliran ${c.n}. Kalau dapat enam, jangan pamer. Netizen di sini gampang iri.`,
+    `${c.n}, kocok. Pak Bowo doakan dari pos ronda.`,
+    `Maju, ${c.n}. Langkah demi langkah, cicilan demi cicilan.`,
+    `Giliran ${c.n}. Semoga hasilnya bagus, minimal lebih bagus dari kualitas jalan kita.`,
+    ...by('bank',
+      `Kak ${c.n}, silakan lempar. Loket kami buka sepanjang permainan.`,
+      `Giliran Kakak. Bank Patungan mendoakan yang terbaik. Terbaik untuk bank, tentu saja.`,
+    ),
+  ],
+  // Buka kartu: ±9%, jarak ulang terpendek
+  'card.draw': c => c.deck === 'takdir' ? [
+    `Takdir hari ini: "${c.title}". ${c.n}, lempar dadunya. Takdir di negeri ini suka plot twist.`,
+    `${c.n} membuka Takdir "${c.title}". Semoga bukan takdir yang perlu klarifikasi.`,
+    `"${c.title}". Takdirnya tertulis, ${c.n}, tapi revisinya bisa kapan saja.`,
+    `Kartu Takdir untuk ${c.n}: "${c.title}". Mirip lamaran CPNS, hasilnya tergantung nasib.`,
+    `${c.n} dapat Takdir "${c.title}". Kalau buruk, salahkan dadu, jangan salahkan Pak Bowo.`,
+    `Takdir terbuka: "${c.title}". ${c.n}, baca syarat dan ketentuannya. Biasanya ada.`,
+    `"${c.title}" untuk ${c.n}. Takdir itu seperti promo: kelihatan manis, kadang ada bintang kecilnya.`,
+    `${c.n}, kartu Takdir: "${c.title}". Semoga yang di atas sedang baik hati. Maksudnya dadu.`,
+  ] : [
+    `Musibah: "${c.title}". ${c.n}, lempar dadunya. Kalau beruntung, cuma lecet.`,
+    `${c.n} kena Musibah "${c.title}". Hidup di negeri ini memang latihan sabar tanpa jeda.`,
+    `"${c.title}". Sabar, ${c.n}. Musibah datang tanpa undangan, tagihannya juga.`,
+    `Kartu Musibah untuk ${c.n}: "${c.title}". Asuransi tidak menanggung, doa ibu mungkin.`,
+    `${c.n} membuka Musibah "${c.title}". Tenang, minimal jadi bahan curhat di grup.`,
+    `Musibah datang: "${c.title}". ${c.n}, kalau dadunya tinggi, ini cuma numpang lewat.`,
+    `"${c.title}" untuk ${c.n}. Musibah ringan atau berat, tergantung dadu dan nasib baik.`,
+    `${c.n}, Musibah: "${c.title}". Hari yang berat. Mudah-mudahan dadunya ringan.`,
+  ],
+  'turn.extra': c => [
+    `Kembar! ${c.n} dapat jatah tambahan. Seperti bonus akhir tahun, jarang dan bikin iri.`,
+    `${c.n} melempar kembar. Satu giliran lagi, Warga. Rezeki memang tidak bisa ditebak.`,
+    `Dadu kembar untuk ${c.n}! Warga lain menunggu dengan sabar. Atau pura-pura sabar.`,
+    `${c.n} main lagi. Kembar dua kali masih wajar, tiga kali dipanggil petugas.`,
+    `Bonus giliran, ${c.n}! Jangan disia-siakan, kesempatan kedua jarang datang di negeri ini.`,
+    `Kembar! ${c.n} lanjut. Hoki seperti ini biasanya cuma ada di cerita orang sukses.`,
+    `${c.n} dapat giliran tambahan. Yang lain silakan menonton, seperti menonton pejabat dapat fasilitas.`,
+    `Dadu kembar, ${c.n}! Lanjutkan, sebelum hokinya habis kena pajak.`,
+  ],
+  timeout: c => [
+    `Waktu ${c.n} habis. Sistem jalan sendiri, seperti kebijakan yang disahkan tanpa konsultasi publik.`,
+    `${c.n} kehabisan waktu. Tidak apa, banyak keputusan penting di negeri ini juga diambil tanpa berpikir.`,
+    `Diam terlalu lama, ${c.n}. Sistem menganggap Warga setuju. Persis seperti syarat dan ketentuan.`,
+    `${c.n} tidak bergerak. Sistem ambil alih. Kalau hasilnya buruk, salahkan algoritma.`,
+  ],
+  'salary.normal': c => [
+    `Gajian, Kak ${c.n}. Langsung dipotong cicilan, sisanya dipotong godaan checkout.`,
+    `Gaji masuk, Kak. Ingat, gaji itu seperti tamu: datang sebentar, pulang cepat.`,
+    `Kak ${c.n} gajian! Saatnya pura-pura kaya sampai minggu depan.`,
+    `Gaji cair, Kak. Kalau ada yang menawarkan investasi "pasti untung", tolak dengan sopan.`,
+    `Gajian, Kak ${c.n}. Jangan lupa bayar diri sendiri dulu. Lalu bayar semua orang lain.`,
+    `Gaji Kakak sudah masuk. Notifikasi tagihan sudah antre di belakangnya.`,
+  ],
+  'salary.poor': c => [
+    `${c.n} gajian. Uangnya langsung diparkir di cicilan, tanpa sempat mampir di dompet.`,
+    `Gaji masuk, ${c.n}. Mie instan kualitas premium bulan ini.`,
+    `${c.n} dapat gaji. Separuh untuk utang, separuh untuk utang yang lain.`,
+    `Gajian, ${c.n}! Tanggal muda terasa tiga jam saja.`,
+    `${c.n} terima gaji. Kalau dihitung per jam kerja, lebih kecil dari tarif parkir.`,
+    `Gaji ${c.n} cair. Pinjaman ke teman langsung lunas, pinjaman baru langsung dibuka.`,
+  ],
+  'salary.rich': c => [
+    `${c.n} gajian. Uangnya cuma lewat, menuju rekening deposito.`,
+    `Gaji kecil untuk ${c.n} yang sudah kaya. Tetap diambil, karena orang kaya tidak menolak uang.`,
+    `${c.n} terima Rp 1,5 jt. Buat dia, ini uang tip.`,
+    `Gajian, ${c.n}. Yang kaya terima gaji, yang miskin terima nasihat finansial.`,
+  ],
+  'buy.skippedPoor': c => [
+    `Lewat dulu, Kak. Kata iklan perumahan, "cicilan mulai satu juta". Iklannya tidak bilang tiga puluh tahun.`,
+    `${c.city} bukan rezeki hari ini, Kak. Besok pun belum tentu.`,
+    `Belum mampu, Kak ${c.n}. Tidak apa, generasi kita memang ahli mengontrak.`,
+    `Tidak beli ${c.city}, Kak? Bijak. Lebih baik lapar hari ini daripada kena likuidasi besok.`,
+    `Kak, ${c.city} kita lepas dulu. Mimpi punya tanah disimpan di folder "nanti".`,
+    ...by('rt', `${c.n} lewat ${c.city} sambil menghitung gaji. Hitungannya tidak pernah cukup, Warga.`),
+  ],
+  'buy.skipped': c => [
+    `${c.n} melewatkan ${c.city}. Uangnya mau diputar, katanya. Diputar di mana, rahasia.`,
+    `Tidak beli, ${c.n}? Hemat pangkal kaya, kata pepatah. Pepatahnya belum kenal harga tanah.`,
+    `${c.n} lewat. ${c.city} menunggu pembeli yang lebih berani.`,
+    `${c.n} pilih menyimpan uang. Strategi aman, sampai kena sewa di petak berikutnya.`,
+    `${c.city} dilewati ${c.n}. Kadang menolak juga bentuk investasi, investasi kesabaran.`,
+    `${c.n} tidak beli. Katanya "lagi nunggu harga turun". Harga tanah tidak pernah dengar kata itu.`,
+  ],
+  'sell.forced': c => [
+    `Saldo kurang, Kak ${c.n}. Aset dijual otomatis. Kami juga sedih, sedikit.`,
+    `Likuidasi otomatis, Kak. Aset Kakak berubah jadi uang, uangnya langsung pergi lagi.`,
+    `Kak ${c.n}, aset dilelang paksa. Prosedur standar, tanpa basa-basi, tanpa air mata. Kami.`,
+    `Jual paksa, Kak. Seperti diet ketat: yang berharga pun dipotong.`,
+    `Kami jual aset Kakak demi pelunasan. Cepat, efisien, dan tanpa ruang negosiasi.`,
+    `Kak ${c.n}, saldo tidak cukup. Bangunan dan tanah kami bantu "cairkan".`,
+  ],
+  'toll.pay': c => [
+    `Tol ${rp(c.amt)}, Kak. Cepat sampai, cepat juga saldo berkurang.`,
+    `${rp(c.amt)} untuk lewat, Kak. Jalan berbayar, macetnya tetap gratis.`,
+    `Gerbang tol, Kak ${c.n}. ${rp(c.amt)}. Kartunya ditempel, harapannya disimpan.`,
+    `Bayar tol ${rp(c.amt)}, Kak. Rest area-nya ramai, toiletnya antre.`,
+    `Kak, tarif tol ${rp(c.amt)}. Tarif naik tiap tahun, tapi lampu jalannya tetap mati sebagian.`,
+    `${rp(c.amt)}, Kak. Jalan tol, jalan menuju dompet tipis.`,
+  ],
+  'land.tight': c => [
+    `Bisa beli ${c.city}, Kak, sisa ${rp(c.left)}. Kaya aset, miskin likuiditas.`,
+    `Beli boleh, Kak. Tapi setelah ini, makan siang pakai bekal dari rumah.`,
+    `${c.city} terjangkau, Kak. Tipis. Seperti selisih suara di pemilihan ketua RT.`,
+    `Kak ${c.n}, sisa ${rp(c.left)} setelah beli. Satu sewa lagi, Kakak masuk zona merah.`,
+    `Mau tetap beli? Boleh, Kak. Nekat itu juga strategi, kata motivator.`,
+    `${c.city} bisa jadi milik Kakak, tapi dompet akan berpuasa panjang.`,
+  ],
+  'razia.start': c => [
+    `Razia, ${c.n}! Surat lengkap pun tetap deg-degan. Lempar dadu.`,
+    `Priiit! ${c.n} disuruh minggir. Petugas tersenyum, buku tilang terbuka.`,
+    `Pemeriksaan kendaraan, ${c.n}. Kalau sial, ada saja yang kurang.`,
+    `${c.n} kena razia gabungan. Lempar dadu, semoga petugasnya sudah capai.`,
+    `Stop, ${c.n}! Mau tilang resmi atau "jalan damai"? Dadu yang memilih.`,
+    `Razia mendadak, ${c.n}. Mendadaknya tiap akhir bulan.`,
+  ],
+  iuran: c => [
+    `Iuran ${rp(c.amt)}, Kak. Dipotong otomatis, seperti langganan yang lupa dibatalkan.`,
+    `Potongan ${rp(c.amt)}, Kak ${c.n}. Manfaatnya disimpan rapi di brosur.`,
+    `Kak, iuran wajib ${rp(c.amt)}. Kakak membayar masa depan yang belum jelas bentuknya.`,
+    `${rp(c.amt)} untuk iuran, Kak. Kalau tanya kapan cair, jawabannya "sesuai ketentuan".`,
+    `Iuran ${rp(c.amt)} dipotong, Kak. Uang Kakak sekarang ikut "dikelola".`,
+    `Kak ${c.n}, potongan ${rp(c.amt)}. Kami cuma menjalankan aturan. Aturannya bukan dari kami.`,
+  ],
+  'rent.normal': c => [
+    `Sewa ${rp(c.amt)} ke ${c.other}, Kak. Pemilik tanah memang pekerjaan paling santai sedunia.`,
+    `Kak ${c.n}, ${rp(c.amt)} untuk ${c.other}. Tidak ada diskon, tidak ada cashback.`,
+    `${c.other} terima ${rp(c.amt)} dari Kakak. Kaya makin kaya, katanya itu hukum alam.`,
+    `Bayar sewa ${rp(c.amt)}, Kak. Kalau mau gratis, beli tanah sendiri. Kalau mampu.`,
+    `${rp(c.amt)} ke ${c.other}, Kak. Anggap biaya numpang hidup.`,
+    `Kak, sewa ${rp(c.amt)}. Uang Kakak sekarang ikut membesarkan kerajaan properti ${c.other}.`,
+  ],
+  'rent.big': c => [
+    `${rp(c.amt)} ke ${c.other}, Kak. Saya ikut menunduk.`,
+    `Sewanya ${rp(c.amt)}, Kak. Ini bukan tagihan, ini pukulan.`,
+    `Kak ${c.n}, ${rp(c.amt)}. Kalau kurang, aset Kakak siap kami bantu jual.`,
+    `${rp(c.amt)} untuk ${c.other}. Uang sebanyak ini cukup buat DP motor, Kak.`,
+  ],
+  'land.cannotAfford': c => [
+    `${c.city} ${rp(c.price)}, saldo ${rp(c.cash)}. Kak, jarak ini seperti jarak rakyat dan wakilnya.`,
+    `Belum cukup, Kak ${c.n}. Tabung dulu, atau tunggu keajaiban dari kartu Takdir.`,
+    `Kak, ${c.city} belum bisa. Tapi melihat-lihat tidak dipungut biaya. Untuk sekarang.`,
+    `Saldo Kakak kurang ${rp((c.price ?? 0) - c.cash)}. Itu selisih antara mimpi dan kenyataan, Kak.`,
+    `${c.city} mahal untuk Kakak hari ini. Besok pun mungkin masih, tapi semangat.`,
+    `Belum mampu beli ${c.city}, Kak. Bank tidak bisa membantu, kecuali dengan doa.`,
+  ],
+  'turn.jailed': c => [
+    `${c.n} masih di Hotel Prodeo. Menu hari ini: nasi, tempe, dan penyesalan.`,
+    `Pagi di Hotel Prodeo, ${c.n}. Mau kocok kembar, bayar denda, atau cari "teman"?`,
+    `${c.n} masih ditahan. Kuasa hukumnya bilang "sedang proses". Prosesnya tidak jelas.`,
+    `Hari lain di Hotel Prodeo, ${c.n}. Waktu besuk singkat, waktu berpikir panjang.`,
+  ],
+};

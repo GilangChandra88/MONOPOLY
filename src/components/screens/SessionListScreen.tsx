@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { db, rtdb } from '../../firebase';
+import { rtdb } from '../../firebase';
+import { db } from '../../firebaseFirestore';
 import { collection, query, where, getDocs, updateDoc, doc } from 'firebase/firestore';
 import { ref, get as rtdbGet, update } from 'firebase/database';
 import type { User } from 'firebase/auth';
+import InfoButton, { RulebookButton } from '../gallery/InfoButton';
 
 interface GameSession {
   id: string;
@@ -149,12 +151,16 @@ export default function SessionListScreen({ user, onSelectSession, onCreateNew, 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 flex flex-col items-center justify-center p-4">
       
-      <button 
-        onClick={onLogout} 
-        className="absolute top-4 right-4 z-50 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold shadow-lg transition-colors"
-      >
-        Logout
-      </button>
+      <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
+        <RulebookButton className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2 rounded-lg font-bold shadow-lg transition-colors" />
+        <InfoButton className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2 rounded-lg font-bold shadow-lg transition-colors" />
+        <button
+          onClick={onLogout}
+          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold shadow-lg transition-colors"
+        >
+          Logout
+        </button>
+      </div>
 
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
