@@ -33,7 +33,7 @@ export function estimateAnimMs(e: GameEvent): number {
     case 'skip': return 900;
     case 'bankrupt': return 3200 + Math.min(1800, e.tiles.length * 250);
     case 'win': return 1200;
-    case 'say': return Math.min(11000, 1200 + e.text.length * 70); // cukup untuk suara emosional (lebih lambat + jeda antarfrasa)
+    case 'say': return 0; // dialog berjalan di antrean sendiri, tidak menahan pemain
     case 'news': return 2600;
     case 'news-react': return 0;
     case 'news-result': return 5200 + e.rows.length * 300; // rekap dibaca semua pemain

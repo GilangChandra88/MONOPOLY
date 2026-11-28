@@ -151,11 +151,48 @@ useDirector.subscribe((s, prev) => {
 });
 
 // ── Giliran bicara ──
-// Kalimat berikutnya baru diputar setelah gelembung melapor selesai (teks selesai
-// diketik dan, bila suara aktif, suara selesai diucapkan).
+// Dialog punya antrean sendiri, terpisah dari animasi: permainan (tombol, dadu, pion)
+// tetap jalan selama Pak Bowo / Mbak Sari bicara. Di dalam antreannya, kalimat berikutnya
+// baru diputar setelah gelembung melapor selesai (teks selesai diketik dan, bila suara
+// aktif, suara selesai diucapkan), jadi mereka tidak saling potong.
+type SayEvent = Extract<GameEvent, { k: 'say' }>;
 let speechWaiter: { key: number; resolve: () => void } | null = null;
 export function reportSpeechDone(key: number): void {
   if (speechWaiter?.key === key) { speechWaiter.resolve(); speechWaiter = null; }
+}
+
+/** Kalimat yang menunggu giliran. Kalau pemain bermain cepat, yang paling basi dibuang. */
+const SPEECH_BACKLOG = 2;
+let speechQueue: SayEvent[] = [];
+let speechRunning = false;
+let speechGen = 0;
+
+function enqueueSpeech(e: SayEvent): void {
+  speechQueue.push(e);
+  if (speechQueue.length > SPEECH_BACKLOG) speechQueue.splice(0, speechQueue.length - SPEECH_BACKLOG);
+  if (!speechRunning) void runSpeech();
+}
+
+async function runSpeech(): Promise<void> {
+  speechRunning = true;
+  const gen = speechGen;
+  while (speechQueue.length && gen === speechGen) {
+    const e = speechQueue.shift()!;
+    try { await playSay(e); } catch { /* gelembung gagal tidak boleh menghentikan antrean */ }
+  }
+  if (gen === speechGen) speechRunning = false;
+}
+
+async function playSay(e: SayEvent): Promise<void> {
+  const key = nextKey();
+  const done = new Promise<void>(resolve => { speechWaiter = { key, resolve }; });
+  set({ speech: { key, speaker: e.speaker, text: e.text, mood: e.mood } });
+  playSfx(e.speaker === 'bank' ? 'blipBank' : 'blipRt');
+  // Minimal: waktu mengetik + jeda baca sesuai panjang kalimat.
+  const read = Math.min(5200, 1000 + e.text.length * 26);
+  // Lalu tunggu gelembung selesai (suara selesai diucapkan). Pengaman 15 dtk bila browser tidak mengabari.
+  await Promise.race([Promise.all([sleep(read), done]), sleep(15000)]);
+  if (speechWaiter?.key === key) speechWaiter = null;
 }
 
 let recapCloser: (() => void) | null = null;
@@ -166,6 +203,9 @@ export function closeNewsRecap(): void {
 }
 
 export function resetDirector(): void {
+  speechGen++;
+  speechQueue = [];
+  speechRunning = false;
   speechWaiter?.resolve();
   speechWaiter = null;
   stopHeartbeat();
@@ -523,18 +563,9 @@ async function play(e: GameEvent, state: GameState): Promise<void> {
       await wait(1200);
       return;
 
-    case 'say': {
-      const key = nextKey();
-      const done = new Promise<void>(resolve => { speechWaiter = { key, resolve }; });
-      set({ speech: { key, speaker: e.speaker, text: e.text, mood: e.mood } });
-      sfx(e.speaker === 'bank' ? 'blipBank' : 'blipRt');
-      // Minimal: waktu mengetik + jeda baca sesuai panjang kalimat.
-      const read = Math.min(5200, 1000 + e.text.length * 26);
-      if (speedFactor() < 1) { await wait(read); speechWaiter = null; return; } // sedang mengejar ketertinggalan
-      // Lalu tunggu gelembung selesai (suara selesai diucapkan). Pengaman 15 dtk bila browser tidak mengabari.
-      await Promise.race([Promise.all([sleep(read), done]), sleep(15000)]);
-      if (speechWaiter?.key === key) speechWaiter = null;
+    case 'say':
+      // Tidak menahan animasi berikutnya: dialog berjalan di antreannya sendiri.
+      enqueueSpeech(e);
       return;
-    }
   }
 }
